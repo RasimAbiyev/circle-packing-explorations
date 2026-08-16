@@ -1,125 +1,130 @@
-# Daire Paketleme Denemeleri (Circle Packing Explorations)
+# Circle Packing Explorations
 
-Bu depo, "N adet çemberi bir birim kareye, yarıçaplarının toplamını maksimize
-edecek şekilde yerleştirme" probleminin iki farklı N değeri için yapılmış
-bağımsız bir hesaplama denemesini içerir.
+This repo documents an independent attempt at the "pack N circles (free
+center + free radius) into a unit square to maximize the sum of their
+radii" problem, for several values of N.
 
-**Bu bir bilimsel keşif ya da dünya rekoru iddiası DEĞİLDİR.** Aşağıda tam
-olarak ne yapıldığı, hangi sonuçların bilinen rekorlarla karşılaştırıldığı,
-hangilerinin karşılaştırılamadığı ve neden, açıkça belirtilmiştir.
+**This is not a scientific discovery or a world-record claim.** Below is
+an honest account of exactly what was done, which results were compared
+against known records, which weren't, and why.
 
-## Problem Tanımı
+## Problem
 
-N tane çemberi (merkez + yarıçap serbest) birim bir karenin içine,
-- birbirleriyle çakışmayacak
-- karenin sınırlarını taşmayacak
+Place N circles inside a unit square such that:
+- no two circles overlap
+- no circle extends outside the square
 
-şekilde yerleştirip, yarıçapların toplamını (Σr_i) maksimize etmek.
+...while maximizing the sum of all radii (Σr_i).
 
-Bu, [AlphaEvolve (Google DeepMind, 2025)](https://arxiv.org/abs/2506.13131) ve
-takip eden çalışmaların (ShinkaEvolve, ThetaEvolve, vb.) N=26 ve N=32 için
-standart karşılaştırma metriği olarak kullandığı problemdir.
+This is the same problem used as a benchmark by
+[AlphaEvolve (Google DeepMind, 2025)](https://arxiv.org/abs/2506.13131)
+and follow-up work (ShinkaEvolve, ThetaEvolve, etc.) for N=26 and N=32.
 
-## Yöntem
+## Method
 
-Basit ve şeffaf: `scipy.optimize.minimize` (SLSQP) ile çoklu rastgele
-başlangıç noktasından yerel optimizasyon, ardından en iyi sonucu alıp
-üzerine küçük/büyük rastgele sarsıntılar uygulayıp yeniden optimize etme
-("basin-hopping" tarzı iyileştirme). Kullanılan yapay zeka (LLM) sadece
-kodu yazmak ve süreci yönetmek için kullanıldı — AlphaEvolve'un yaptığı gibi
-algoritmanın kendisini evrimleştiren bir sistem DEĞİLDİR.
+Simple and transparent: `scipy.optimize.minimize` (SLSQP, with analytic
+Jacobians for larger N) from multiple random starting points, followed
+by basin-hopping-style refinement (perturb the best solution found,
+re-optimize, keep improvements). An LLM (Claude) was used to write and
+manage the code — this is NOT an evolutionary/self-improving system like
+AlphaEvolve.
 
-Detaylar için `code/` klasörüne bakın.
+See the `code/` folder for details.
 
-## Sonuçlar
+## Results
 
-### N = 26 (yoğun rekabet edilen, iyi belgelenmiş bir karşılaştırma noktası)
+### N = 26 (heavily studied benchmark point)
 
-| Kaynak | Σr |
+| Source | Σr |
 |---|---|
-| Friedman, 2012 (insan tarafından bulunmuş) | 2.634000 |
-| **Bu depo (SLSQP + basin-hopping)** | **2.632342** |
+| Friedman, 2012 (human-found) | 2.634000 |
+| **This repo (SLSQP + basin-hopping)** | **2.632342** |
 | AlphaEvolve, 2025 | 2.635863 |
-| ShinkaEvolve, 2025 (en güncel bilinen rekor) | 2.635983 |
+| ShinkaEvolve, 2025 (current best known) | 2.635983 |
 
-Bilinen insan rekorunun **%99.94**'üne ulaşıldı, ancak geçilemedi.
-Bu, N=26'nın literatürde en çok çalışılmış, en rekabetçi konfigürasyonlardan
-biri olmasından kaynaklanıyor — burada "rekor kırmak" gerçekçi bir hedef
-değildi, amaç yöntemi dürüstçe test etmekti.
+Reached 99.94% of the known human record, but didn't beat it. N=26 is
+one of the most competitive configurations in the literature — beating
+the record here was never a realistic goal; the point was to honestly
+test the method against a known baseline.
 
 ![N=26 packing](results/circle_packing_n26.png)
 
-### N = 50 (literatürde yayınlanmış bir kayıt bulunamadı)
+### N = 50 (no published record found)
 
-| Kaynak | Σr |
+| Source | Σr |
 |---|---|
-| **Bu depo (SLSQP + basin-hopping)** | **3.645852** |
+| **This repo (SLSQP + basin-hopping)** | **3.645852** |
 
-**Önemli not:** Bu sayı için karşılaştırılacak yayınlanmış bir kayıt
-bulamadık (arama tarihinde). Bu, **"dünyada ilk"** anlamına gelmez —
-sadece **"bu depoyu hazırlayan kişilerin yaptığı aramada bir kayda
-rastlanmadı"** anlamına gelir. Başka biri bunu daha önce, yayınlamadan
-hesaplamış olabilir. Bu sonucu **bağımsız, doğrulanabilir bir hesaplama**
-olarak sunuyoruz — "kayıt" ya da "keşif" olarak değil.
+No published record was found for direct comparison at the time of
+writing. This does **not** mean "first in the world" — only that no
+record was found in the search performed. Presented as an independent,
+verifiable computation, not a discovery.
 
 ![N=50 packing](results/circle_packing_n50.png)
 
-### N = 104 (Packomania'nın tablosunda hiç kaydı olmayan bir aralık)
+### N = 104, 110, 120, 125, 130, 135, 140, 150, 155, 160, 170 — accepted into Packomania
 
-Packomania'nın "unequal circles in a square, maximize sum of radii" tablosu
-([csqv](https://www.packomania.com/csqv/csqv.html)) N=1'den N=100'e kadar
-**tam**, ama sonrasında sadece belirli simetrik N değerlerine
-(113, 145, 181, ...) atlıyor — ve tablonun küratörü (Eckard Specht) bu
-noktalar için bizzat "**bunlar rekordan uzak, sadece güzel görünsün diye**"
-notunu düşmüş. N=104, bu aralıkta **hiç kayıt bulunmayan** bir sayı.
+[Packomania](https://www.packomania.com/csqv/csqv.html) is the actively
+maintained reference database for this exact problem, curated by Eckard
+Specht since 2011. Its table is complete for N=1–100, but only has a
+handful of special (non-record) entries beyond that. These 11
+configurations were submitted and, after a few rounds of fixing
+floating-point precision issues (worth reading — see below), accepted
+into the database.
 
-| Kaynak | Σr |
+| N | Σr |
 |---|---|
-| Packomania (csqv tablosu) | *kayıt yok* |
-| **Bu depo (SLSQP + basin-hopping, vektörize)** | **5.312597** |
-
-Bu, önceki iki denemeden (N=26, N=50) niteliksel olarak farklı bir durum:
-orada "kayıt var, biz altına düştük" diyorduk. Burada en yetkili, aktif
-küratörlü kaynakta bu N için **hiçbir girişim kayıtlı değil**. Yine de
-"dünyada ilk" diyemeyiz — biri bunu yayınlamadan hesaplamış olabilir — ama
-elimizdeki en güvenilir kaynağa göre bir boşluk dolduruyoruz.
+| 104 | 5.312597 |
+| 110 | 5.451092 |
+| 120 | 5.703544 |
+| 125 | 5.820095 |
+| 130 | 5.818452 |
+| 135 | 5.988451 |
+| 140 | 6.103360 |
+| 150 | 6.246254 |
+| 155 | 6.412434 |
+| 160 | 6.535002 |
+| 170 | 6.746840 |
 
 ![N=104 packing](results/circle_packing_n104.png)
-
-**Gönderim dosyası:** `results/csqv104.pck` — Packomania'nın istediği formatta
-hazırlanmış, gerçekten [Eckard Specht'e](mailto:eckard.specht@ovgu.de)
-gönderilebilir durumda. Koordinatlar onların merkezi-(0,0) sistemine
-dönüştürülmüş ve artan yarıçapa göre sıralanmıştır.
-
-### N = 110 ve N = 120 (aynı boşluk aralığından iki nokta daha)
-
-| N | Σr | Durum |
-|---|---|---|
-| 110 | 5.451092 | Packomania'da kayıt yok |
-| 120 | 5.703544 | Packomania'da kayıt yok |
-
 ![N=110 packing](results/circle_packing_n110.png)
 ![N=120 packing](results/circle_packing_n120.png)
 
-**Gönderim dosyaları:** `results/csqv110.pck`, `results/csqv120.pck` — aynı
-formatta, gönderilmeye hazır.
+`.pck` files for all submitted configurations are in `results/`, in the
+format Packomania expects (centered coordinate system, sorted by
+increasing radius).
 
-## Dürüstlük Notu
+## The precision lesson (the part I'd actually recommend reading)
 
-- Sonuçların hiçbiri global optimalliği kanıtlanmış değildir — hepsi yerel
-  arama yöntemleriyle bulunmuş, iyi ama kanıtsız çözümlerdir.
-- N=50 sonucu birkaç dakikalık hesaplama gücüyle bulunmuştur; AlphaEvolve
-  gibi sistemler çok daha büyük ölçekli, çok daha uzun süreli aramalar
-  yapmaktadır. Doğrudan karşılaştırma adil değildir.
-- Bu depo, "yapay zeka ile matematikte gerçek bir üret-test et-geliştir
-  döngüsünün nasıl çalıştığını" göstermeyi amaçlayan eğitici/deneysel bir
-  projedir.
+"My constraints are satisfied to within 1e-9" and "satisfied to within
+3e-12" turned out to be very different standards once someone else's
+downstream tooling depends on the latter. A few of the submitted
+packings had contacts that were numerically almost-but-not-quite
+non-overlapping (violations on the order of 1e-9 to 1e-11) — invisible
+in a plot, but enough to get flagged. Fixing this properly (not just
+slapping on a large safety margin, which overcorrects) meant re-running
+optimization with tighter convergence tolerances, and for one case
+(N=170), the numerical floor of my method for that problem size was
+genuinely higher than what was needed — the curator ended up refining
+that one on his end.
 
-## Nasıl Çalıştırılır
+## Honesty notes
+
+- None of these results are proven globally optimal — all are local-
+  search solutions: good, but unproven.
+- The N=50 result took a few minutes of compute; systems like
+  AlphaEvolve run vastly larger, longer searches. Direct comparison
+  isn't fair.
+- This repo is an educational/experimental project meant to show how a
+  real generate-test-improve loop works with AI assistance in
+  mathematics — not a claim of novel discovery.
+
+## How to run
 
 ```bash
 pip install -r requirements.txt
-python code/pack_n26.py      # N=26 için ilk çoklu-başlangıç turu
-python code/pack_n50.py      # N=50 için ilk çoklu-başlangıç turu
-python code/refine_n50.py    # N=50 sonucunu basin-hopping ile iyileştir
+python code/pack_n26.py      # first multi-start pass for N=26
+python code/pack_n50.py      # first multi-start pass for N=50
+python code/refine_n50.py    # basin-hopping refinement for N=50
+python code/pack_n104.py     # vectorized fast optimizer, N=104
 ```
